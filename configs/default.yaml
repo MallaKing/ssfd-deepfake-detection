@@ -1,0 +1,42 @@
+# ──────────────────────────────────────────────────────────────────
+# SSFD Default Configuration
+# Sahaj Malla & Shahid Ubaid Maknoo
+# Based on: Yan et al., Mathematics 2025
+# ──────────────────────────────────────────────────────────────────
+
+# Dataset
+dataset:
+  name: "nielsr/CelebA-faces"        # HuggingFace dataset (streaming)
+  num_images: 5000                   # Images to stream per epoch
+  img_size: 224                      # Input resolution (paper uses 256; 224 saves VRAM)
+  num_workers: 0                     # DataLoader workers (0 = main process)
+
+# Model
+model:
+  feat_dim: 128                      # Dimension of content/forgery vectors
+  freeze_blocks: 4                   # Freeze first N EfficientNet-B4 MBConv blocks
+  backbone: "efficientnet-b4"        # Backbone architecture
+
+# Training
+training:
+  epochs: 20                         # Paper trains 20 epochs
+  batch_size: 4                      # Per-GPU batch size
+  accum_steps: 2                     # Gradient accumulation → eff. batch = 8
+  lr: 0.001                          # Learning rate (SAM default)
+  sam_rho: 0.05                      # SAM neighbourhood radius ρ
+
+# Loss weights (paper §4.3.4 ablation — λ1=0.3 is optimal)
+loss:
+  lambda1: 0.3                       # Reconstruction loss weight
+  lambda2: 0.05                      # Orthogonality loss weight
+
+# Checkpointing
+checkpoint:
+  save_dir: "checkpoints"
+  save_name: "ssfd_best.pt"
+  save_every: 5                      # Save checkpoint every N epochs
+
+# Logging
+logging:
+  print_every: 30                    # Print metrics every N optimiser steps
+  plot_history: true                 # Save loss/AUC plots after training
